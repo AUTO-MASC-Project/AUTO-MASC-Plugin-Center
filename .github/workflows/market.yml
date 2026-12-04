@@ -1,0 +1,82 @@
+name: 刷新插件市场
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'site/**'
+      - 'scripts/**'
+      - 'package.json'
+      - '.github/workflows/market.yml'
+  schedule:
+    - cron: '17,47 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-market-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 获取本站 Pages 地址
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: 从 npm 生成目录与网页
+        run: npm run build
+        env:
+          MASC_PREVIOUS_CATALOG_URL: ${{ steps.pages.outputs.base_url }}/index.json
+      - name: 保存本次完整目录
+        uses: actions/upload-artifact@v4
+        with:
+          name: masc-plugin-catalog
+          path: dist/index.json
+          if-no-files-found: error
+      - name: 打包静态市场
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  data-center:
+    if: vars.MASC_DATA_CENTER_ENABLED == 'true'
+    needs: pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: masc-plugin-catalog
+          path: dist
+      - name: 向数据中心发布同一份目录并校验公开内容
+        run: npm run publish:data-center
+        env:
+          MASC_DATA_CENTER_URL: ${{ vars.MASC_DATA_CENTER_URL }}
+          MASC_DATA_CENTER_FILE_ID: ${{ vars.MASC_DATA_CENTER_FILE_ID }}
+          MASC_DATA_CENTER_TOKEN: ${{ secrets.MASC_DATA_CENTER_TOKEN }}
