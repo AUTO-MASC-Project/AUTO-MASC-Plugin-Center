@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="浏览 AUTO-MASC 插件、查看历史版本并获取插件源地址。">
+  <meta name="theme-color" content="#f5f6ee">
+  <title>AUTO-MASC 插件市场</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#directory">跳到插件目录</a>
+  <header class="site-header">
+    <div class="container masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>AUTO-MASC</span>
+      </div>
+      <a class="project-link" href="https://github.com/AUTO-MAS-Project/AUTO-MASC-Plugin-Center">
+        自建插件市场 <span class="external-icon" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="container hero-grid">
+        <div class="intro">
+          <h1 id="page-title">插件市场</h1>
+          <p>浏览 AUTO-MASC 插件，查看版本记录，<br class="intro-break">或将此目录添加为插件源。</p>
+        </div>
+
+        <section class="source" aria-labelledby="source-title">
+          <div class="source-heading">
+            <h2 id="source-title">插件源地址</h2>
+            <a id="source-link" class="json-link" target="_blank" rel="noopener" hidden>
+              查看 JSON <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <div class="source-actions">
+            <input id="source-address" aria-label="源地址" type="text" dir="ltr" readonly disabled spellcheck="false">
+            <button id="source-copy" class="copy-button" type="button" disabled>
+              <span class="copy-icon" aria-hidden="true"></span>
+              <span>复制源地址</span>
+            </button>
+          </div>
+          <p id="source-feedback" class="source-feedback" role="status"></p>
+        </section>
+      </div>
+    </section>
+
+    <section id="directory" class="container directory" aria-labelledby="directory-title" tabindex="-1">
+      <div class="directory-header">
+        <div>
+          <h2 id="directory-title">插件目录</h2>
+          <p class="directory-meta">
+            <span id="package-count" aria-live="polite"></span>
+            <time id="generated-at" hidden></time>
+          </p>
+        </div>
+        <form class="search" role="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <label for="plugin-search" class="visually-hidden">搜索插件</label>
+          <input id="plugin-search" type="search" placeholder="搜索包名、简介或关键词" disabled>
+          <button id="search-clear" class="search-clear" type="button" aria-label="清空搜索" hidden>×</button>
+        </form>
+      </div>
+
+      <div id="directory-state" class="directory-state">
+        <p id="directory-message" role="status">正在加载插件目录…</p>
+        <button id="directory-retry" class="retry-button" type="button" hidden>重试</button>
+        <noscript><p>启用 JavaScript 后即可浏览插件目录。</p></noscript>
+      </div>
+      <ul id="plugin-list" class="plugin-list" role="list" hidden></ul>
+    </section>
+  </main>
+</body>
+</html>
