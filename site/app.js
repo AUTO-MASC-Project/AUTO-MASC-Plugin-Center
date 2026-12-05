@@ -194,7 +194,9 @@ async function loadDirectory(afterRetry = false) {
     }
 
     entries = catalog.objects.map(renderPackage);
-    setDate(generatedAt, catalog.generatedAt, dateTimeFormat, '更新于 ');
+    const checkedAt = document.getElementById('checked-at');
+    if (checkedAt?.dateTime) setDate(checkedAt, checkedAt.dateTime, dateTimeFormat, '最近检查 ');
+    setDate(generatedAt, catalog.generatedAt, dateTimeFormat, '内容更新 ');
     searchInput.disabled = false;
     renderDirectory();
     if (afterRetry) searchInput.focus();

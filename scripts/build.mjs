@@ -37,6 +37,9 @@ export async function buildSite({
   const digest = createHash('sha256').update(bytes).digest('hex')
   await mkdir(outputDir, { recursive: true })
   await cp(join(root, 'site'), outputDir, { recursive: true })
+  const page = join(outputDir, 'index.html')
+  const html = await readFile(page, 'utf8')
+  await writeFile(page, html.replace('id="checked-at"', `id="checked-at" datetime="${new Date().toISOString()}"`))
   const temporary = join(outputDir, '.index-' + randomUUID() + '.tmp')
   try {
     await writeFile(temporary, bytes, { flag: 'wx' })
