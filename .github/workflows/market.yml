@@ -9,7 +9,8 @@ on:
       - 'package.json'
       - '.github/workflows/market.yml'
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '17 * * * *'
+    - cron: '47 * * * *'
 
 permissions:
   contents: read
