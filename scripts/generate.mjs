@@ -70,7 +70,15 @@ function marketMetadata(value) {
 function link(value) {
   if (typeof value !== 'string') return undefined
   const url = URL.parse(value.replace(/^git\+https:/i, 'https:'))
-  if (url?.protocol === 'https:' && !url.username && !url.password) return url.href
+  if (url?.protocol !== 'https:' || url.username || url.password) return undefined
+  // Published npm manifests still link to the original repositories.
+  if (url.origin === 'https://github.com') {
+    url.pathname = url.pathname.replace(
+      /^\/AUTO-MAS-Project\/(AUTO-MAS-Cordis(?:-Desktop|-Adapters)?|AUTO-MASC-Plugin-Center)(?=\.git(?:\/|$)|\/|$)/i,
+      '/AUTO-MASC-Project/$1',
+    )
+  }
+  return url.href
 }
 
 function packageEntry(candidate, doc) {
