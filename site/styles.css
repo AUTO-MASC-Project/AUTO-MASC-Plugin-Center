@@ -107,7 +107,6 @@ input:disabled {
   letter-spacing: 0.055em;
 }
 
-.brand-mark,
 .package-mark {
   display: grid;
   place-items: center;
@@ -117,22 +116,15 @@ input:disabled {
 
 .brand-mark {
   width: 2rem;
-  color: #e1efcf;
   border-radius: 0.45rem;
-  background: var(--source);
 }
 
-.brand-mark::before,
 .package-mark::before {
   content: "";
   width: 0.66rem;
   height: 0.66rem;
   border: 1px solid currentColor;
   transform: rotate(45deg);
-}
-
-.brand-mark::before {
-  box-shadow: inset 0 0 0 2px var(--source), inset 0 0 0 3px currentColor;
 }
 
 .project-link,
