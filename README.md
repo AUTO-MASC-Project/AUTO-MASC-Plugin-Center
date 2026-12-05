@@ -2,7 +2,7 @@
 
 这个仓库从 npm 自动发现 AUTO-MASC 插件，生成一份包含历史版本的 JSON 目录。网页和 MASC 的插件市场都读取这份目录，安装时由 MASC 从配置的 npm 源下载指定版本并校验 SHA-512。
 
-[打开官方市场](https://auto-mas-project.github.io/AUTO-MASC-Plugin-Center/) · [官方目录 JSON](https://auto-mas-project.github.io/AUTO-MASC-Plugin-Center/index.json)
+[打开官方市场](https://auto-masc-project.github.io/AUTO-MASC-Plugin-Center/) · [官方目录 JSON](https://auto-masc-project.github.io/AUTO-MASC-Plugin-Center/index.json)
 
 ## 在 MASC 中使用
 
