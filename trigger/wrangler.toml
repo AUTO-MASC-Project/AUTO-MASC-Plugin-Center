@@ -1,0 +1,14 @@
+name = "masc-plugin-center-trigger"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+# Every 30 minutes, offset from the busy top of the hour.
+crons = ["7,37 * * * *"]
+
+[vars]
+# Forks change these to their own repository and default branch.
+GITHUB_REPOSITORY = "AUTO-MASC-Project/AUTO-MASC-Plugin-Center"
+GITHUB_REF = "main"
+GITHUB_WORKFLOW = "market.yml"
