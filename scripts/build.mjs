@@ -1,6 +1,9 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
-import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { cp, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { generateCatalog } from './generate.mjs'
 
@@ -26,9 +29,46 @@ async function previousCatalog(file, url) {
   return data
 }
 
+const marketPackage = '@auto-mas/auto-mas-plugin-market'
+
+// Run the npm bundled with this Node directly, avoiding a shell for npm.cmd on Windows.
+function npm(args, options) {
+  const bin = dirname(process.execPath)
+  const cli = [join(bin, 'node_modules', 'npm', 'bin', 'npm-cli.js'), join(bin, '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')].find(existsSync)
+  return cli ? execFileSync(process.execPath, [cli, ...args], options) : execFileSync('npm', args, options)
+}
+
+// The browsing page is the market plugin's own standalone catalog view, so the site matches the MASC market.
+// It is optional: when it cannot be fetched the site still publishes index.json.
+async function catalogUi(catalog, target, registry, localDir) {
+  let source = localDir && resolve(localDir)
+  let temporary
+  try {
+    if (!source) {
+      const version = catalog.objects.find(row => row.package.name === marketPackage)?.distTags?.latest
+      if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u.test(version ?? '')) throw new Error('目录中没有可用的市场插件版本')
+      temporary = await mkdtemp(join(tmpdir(), 'masc-market-ui-'))
+      // npm pack verifies the tarball against the registry's integrity digest.
+      const packed = JSON.parse(npm(['pack', marketPackage + '@' + version, '--json', '--pack-destination', temporary,
+        ...(registry ? ['--registry', registry] : [])], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }))
+      // A relative archive name keeps GNU tar from reading "C:" as a remote host.
+      execFileSync('tar', ['-xzf', packed[0].filename], { cwd: temporary, stdio: 'inherit' })
+      source = join(temporary, 'package', 'dist', 'catalog')
+    }
+    await stat(join(source, 'standalone.js'))
+    await cp(source, target, { recursive: true })
+    return temporary ? marketPackage : '本地目录'
+  } catch (error) {
+    console.warn('未能获取插件目录界面，网页只提供 index.json：' + error.message)
+    return undefined
+  } finally {
+    if (temporary) await rm(temporary, { recursive: true, force: true })
+  }
+}
+
 export async function buildSite({
   outputDir = join(root, 'dist'), registry = process.env.MASC_NPM_REGISTRY,
-  previousUrl = process.env.MASC_PREVIOUS_CATALOG_URL, fetchImpl = fetch,
+  previousUrl = process.env.MASC_PREVIOUS_CATALOG_URL, fetchImpl = fetch, uiDir = process.env.MASC_MARKET_UI_DIR,
 } = {}) {
   const file = join(outputDir, 'index.json')
   const previous = await previousCatalog(file, previousUrl)
@@ -36,7 +76,9 @@ export async function buildSite({
   const bytes = JSON.stringify(catalog) + '\n'
   const digest = createHash('sha256').update(bytes).digest('hex')
   await mkdir(outputDir, { recursive: true })
+  await rm(join(outputDir, 'market'), { recursive: true, force: true })
   await cp(join(root, 'site'), outputDir, { recursive: true })
+  const ui = await catalogUi(catalog, join(outputDir, 'market'), registry, uiDir)
   const page = join(outputDir, 'index.html')
   const html = await readFile(page, 'utf8')
   await writeFile(page, html.replace('id="checked-at"', `id="checked-at" datetime="${new Date().toISOString()}"`))
@@ -47,13 +89,13 @@ export async function buildSite({
   } finally {
     await rm(temporary, { force: true })
   }
-  return { stats, digest, revision: catalog.revision, path: file }
+  return { stats, digest, revision: catalog.revision, path: file, ui }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    const { stats, digest, revision, path } = await buildSite()
-    console.log(JSON.stringify({ ...stats, sha256: digest, revision, path }, null, 2))
+    const { stats, digest, revision, path, ui } = await buildSite()
+    console.log(JSON.stringify({ ...stats, sha256: digest, revision, path, ui: ui ?? null }, null, 2))
   } catch (error) {
     console.error('生成失败：', error.message, error.cause?.message ?? '')
     process.exitCode = 1

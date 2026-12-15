@@ -3,79 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="浏览 AUTO-MASC 插件、查看历史版本并获取插件源地址。">
-  <meta name="theme-color" content="#f5f6ee">
+  <meta name="description" content="AUTO-MASC 插件目录。在 MASC 插件市场的搜索地址中填写本站的 index.json 即可使用。">
   <title>AUTO-MASC 插件市场</title>
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./market/style.css">
 </head>
 <body>
-  <a class="skip-link" href="#directory">跳到插件目录</a>
-  <header class="site-header">
-    <div class="container masthead">
-      <div class="brand">
-        <img class="brand-mark" src="./favicon.png" width="32" height="32" alt="">
-        <span>AUTO-MASC</span>
+  <div class="catalog-shell">
+    <header class="catalog-header">
+      <img src="./favicon.png" width="36" height="36" alt="">
+      <div>
+        <h1>AUTO-MASC 插件市场</h1>
+        <p>
+          在 MASC 插件市场的搜索地址中填写本站的 <a href="./index.json">index.json</a> 即可使用此目录。
+          <time id="checked-at"></time>
+        </p>
       </div>
-      <a class="project-link" href="https://github.com/AUTO-MASC-Project/AUTO-MASC-Plugin-Center">
-        自建插件市场 <span class="external-icon" aria-hidden="true">↗</span>
-      </a>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero" aria-labelledby="page-title">
-      <div class="container hero-grid">
-        <div class="intro">
-          <h1 id="page-title">插件市场</h1>
-          <p>浏览 AUTO-MASC 插件，查看版本记录，<br class="intro-break">或将此目录添加为插件源。</p>
-        </div>
-
-        <section class="source" aria-labelledby="source-title">
-          <div class="source-heading">
-            <h2 id="source-title">插件源地址</h2>
-            <a id="source-link" class="json-link" target="_blank" rel="noopener" hidden>
-              查看 JSON <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-          <div class="source-actions">
-            <input id="source-address" aria-label="源地址" type="text" dir="ltr" readonly disabled spellcheck="false">
-            <button id="source-copy" class="copy-button" type="button" disabled>
-              <span class="copy-icon" aria-hidden="true"></span>
-              <span>复制源地址</span>
-            </button>
-          </div>
-          <p id="source-feedback" class="source-feedback" role="status"></p>
-        </section>
-      </div>
-    </section>
-
-    <section id="directory" class="container directory" aria-labelledby="directory-title" tabindex="-1">
-      <div class="directory-header">
-        <div>
-          <h2 id="directory-title">插件目录</h2>
-          <p class="directory-meta">
-            <span id="package-count" aria-live="polite"></span>
-            <time id="checked-at" hidden></time>
-            <time id="generated-at" hidden></time>
-          </p>
-        </div>
-        <form class="search" role="search">
-          <span class="search-icon" aria-hidden="true"></span>
-          <label for="plugin-search" class="visually-hidden">搜索插件</label>
-          <input id="plugin-search" type="search" placeholder="搜索包名、简介或关键词" disabled>
-          <button id="search-clear" class="search-clear" type="button" aria-label="清空搜索" hidden>×</button>
-        </form>
-      </div>
-
-      <div id="directory-state" class="directory-state">
-        <p id="directory-message" role="status">正在加载插件目录…</p>
-        <button id="directory-retry" class="retry-button" type="button" hidden>重试</button>
-        <noscript><p>启用 JavaScript 后即可浏览插件目录。</p></noscript>
-      </div>
-      <ul id="plugin-list" class="plugin-list" role="list" hidden></ul>
-    </section>
-  </main>
+    </header>
+    <main id="market">
+      <noscript>启用 JavaScript 后即可浏览插件目录，也可以直接读取 <a href="./index.json">index.json</a>。</noscript>
+    </main>
+  </div>
+  <script type="module">
+    const checked = document.getElementById('checked-at')
+    const time = Date.parse(checked.dateTime)
+    if (Number.isFinite(time)) checked.textContent = '最近检查 ' + new Date(time).toLocaleString('zh-CN', { dateStyle: 'medium', timeStyle: 'short' })
+    // The browsing page comes from the market plugin, so it matches the MASC market. The catalog JSON works without it.
+    const root = document.getElementById('market')
+    try {
+      const { mountCatalog } = await import('./market/standalone.js')
+      await mountCatalog(root, { catalogUrl: new URL('./index.json', location.href) })
+    } catch (error) {
+      root.textContent = '插件目录界面暂不可用（' + (error instanceof Error ? error.message : String(error)) + '），目录本身可以照常使用。'
+    }
+  </script>
 </body>
 </html>
