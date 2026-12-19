@@ -50,3 +50,7 @@ npm start
 同次工作流将实际部署的 `dist/index.json` 保存为 `masc-plugin-catalog` 构建产物，可下载后申请数据中心专用文件。正式文件获批后可启用同步，所需变量、发布权限和公开回读步骤见[数据中心配置说明](docs/data-center.md)。
 
 本仓库采用 [GNU AGPL-3.0-only](LICENSE)。
+
+## 插件署名
+
+目录从展示版本的 npm `author` 提取开发者名称，从包的 `maintainers` 提取维护者用户名，仅输出姓名或用户名。缺少开发者时卡片标注维护者。发布账号或 GitHub Actions 仅用于发布详情，官方标识由包作用域决定。

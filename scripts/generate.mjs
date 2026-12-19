@@ -81,6 +81,12 @@ function link(value) {
   return url.href
 }
 
+function personName(person) {
+  const value = typeof person === 'string' ? person : person?.name ?? person?.username
+  const name = short(value, 350).split(/[<(]/, 1)[0].trim()
+  return name.includes('@') && !name.startsWith('@') ? '' : name.slice(0, 100)
+}
+
 function packageEntry(candidate, doc) {
   const name = candidate.package.name
   if (!isObject(doc) || doc.name !== name || !isObject(doc.versions)) {
@@ -119,6 +125,13 @@ function packageEntry(candidate, doc) {
   const publisherName = short(manifest._npmUser?.name ?? candidate.package.publisher?.username, 100)
   const date = short(doc.time?.[version], 64)
   const pkg = { name, version, description, keywords: stringList(manifest.keywords, 80, 100), links }
+  const author = personName(manifest.author)
+  if (author) pkg.author = { name: author }
+  const maintainers = doc.maintainers ?? manifest.maintainers ?? candidate.package.maintainers
+  if (Array.isArray(maintainers)) {
+    const names = stringList(maintainers.map(personName), 50, 100)
+    if (names.length) pkg.maintainers = names.map(username => ({ username }))
+  }
   if (date) pkg.date = date
   if (publisherName) pkg.publisher = { username: publisherName }
   if (Object.keys(mas).length) pkg.mas = mas
