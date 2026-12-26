@@ -5,7 +5,7 @@ import { cp, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { generateCatalog } from './generate.mjs'
+import { generateCatalog, parseReviews } from './generate.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 
@@ -69,10 +69,12 @@ async function catalogUi(catalog, target, registry, localDir) {
 export async function buildSite({
   outputDir = join(root, 'dist'), registry = process.env.MASC_NPM_REGISTRY,
   previousUrl = process.env.MASC_PREVIOUS_CATALOG_URL, fetchImpl = fetch, uiDir = process.env.MASC_MARKET_UI_DIR,
+  reviewsFile = join(root, 'reviews.json'),
 } = {}) {
   const file = join(outputDir, 'index.json')
   const previous = await previousCatalog(file, previousUrl)
-  const { catalog, stats } = await generateCatalog({ registry, fetchImpl, previous })
+  const reviews = parseReviews(JSON.parse(await readFile(reviewsFile, 'utf8')))
+  const { catalog, stats } = await generateCatalog({ registry, fetchImpl, previous, reviews })
   const bytes = JSON.stringify(catalog) + '\n'
   const digest = createHash('sha256').update(bytes).digest('hex')
   await mkdir(outputDir, { recursive: true })

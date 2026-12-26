@@ -1,0 +1,48 @@
+name: 插件审核
+description: 申请审核一个已发布到 npm 的社区插件版本
+title: '[插件审核] '
+body:
+  - type: markdown
+    attributes:
+      value: 申请前请先读[上架规范](https://github.com/AUTO-MASC-Project/AUTO-MASC-Plugin-Center/blob/main/docs/listing.md)。每个 Issue 只申请一个版本。
+  - type: input
+    id: package
+    attributes:
+      label: npm 包名
+      placeholder: '@scope/auto-mas-plugin-demo'
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本号
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 该版本的源码
+      description: 对应的标签或提交链接
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 功能与行为
+      description: 说明插件做什么，会访问哪些网址、读写哪些文件、启动哪些程序。
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: 自查
+      options:
+        - label: package.json 写明了 Node.js 版本，以及需要限制的系统和架构
+          required: true
+        - label: mas.services 和 mas.levels 与实际注册一致
+          required: true
+        - label: 没有使用 autoMas.hostDependencies、bundleDependencies 和安装脚本
+          required: true
+        - label: 没有混淆代码，没有收集账号、密码和令牌
+          required: true

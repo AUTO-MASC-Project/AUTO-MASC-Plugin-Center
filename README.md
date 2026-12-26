@@ -19,6 +19,7 @@
 - 发布到公共 npm，包名为 `auto-mas-plugin-<名称>` 或 `@scope/auto-mas-plugin-<名称>`。
 - 在希望展示的每个发行版本的 `package.json` 中加入完整关键词 `auto-mas-plugin`，使用精确语义化版本号。
 - `mas` 可省略。设置 `mas.hidden: true` 会隐藏该版本，npm 弃用的版本保留并标明原因。
+- 社区插件上架前先读[上架规范](docs/listing.md)，再用[「插件审核」Issue](https://github.com/AUTO-MASC-Project/AUTO-MASC-Plugin-Center/issues/new?template=plugin-review.yml)申请审核。没有审核的插件仍会收录，市场在安装前标明没有审核记录。
 - 等待 npm 更新搜索索引，再等待本站下一次成功刷新。目录逐包核对完整 npm 元数据，每个包只产生一条记录。已收录的包即使暂时从搜索结果消失，也会按包名核对其历史版本，确认全部不符合规则或包已撤回后才移除。
 
 ## 部署自己的 GitHub Pages
@@ -45,7 +46,7 @@ npm start
 
 ## 目录格式与数据中心
 
-`schemaVersion: 1` 定义当前格式。`objects` 每个条目包含 `package` 展示信息、`versions` 完整可见版本列表及 `distTags`。只有标签指向可见版本时才保留。`generatedAt` 是该批次生成时间，`revision` 是 `objects` 内容的 SHA-256。验证下载文件应使用构建日志里的文件 SHA-256。
+`schemaVersion: 1` 定义当前格式。`objects` 每个条目包含 `package` 展示信息、`versions` 完整可见版本列表及 `distTags`。只有标签指向可见版本时才保留。`package` 里的 `engines`、`os`、`cpu` 和 `mas.services` 是展示版本声明的运行要求。`review` 是维护者在 `reviews.json` 记录的审核版本和日期，没有审核时省略。`generatedAt` 是该批次生成时间，`revision` 是 `objects` 内容的 SHA-256。验证下载文件应使用构建日志里的文件 SHA-256。
 
 同次工作流将实际部署的 `dist/index.json` 保存为 `masc-plugin-catalog` 构建产物，可下载后申请数据中心专用文件。正式文件获批后可启用同步，所需变量、发布权限和公开回读步骤见[数据中心配置说明](docs/data-center.md)。
 

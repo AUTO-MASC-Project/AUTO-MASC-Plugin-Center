@@ -64,7 +64,49 @@ function marketMetadata(value) {
   }
   const locales = stringList(value.locales, 40, 35)
   if (locales.length) metadata.locales = locales
+  const services = {}
+  for (const key of ['required', 'optional']) {
+    const names = stringList(isObject(value.services) ? value.services[key] : undefined, 50, 100)
+    if (names.length) services[key] = names
+  }
+  if (Object.keys(services).length) metadata.services = services
   return metadata
+}
+
+// npm 自己会在安装时检查这些字段，目录只负责展示。
+function platform(manifest) {
+  const result = {}
+  const node = short(isObject(manifest.engines) ? manifest.engines.node : undefined, 100)
+  if (node) result.engines = { node }
+  for (const key of ['os', 'cpu']) {
+    const values = stringList(manifest[key], 20, 32)
+    if (values.length) result[key] = values
+  }
+  return result
+}
+
+// 审核记录只来自本仓库的 reviews.json，插件包里的任何声明都不算审核。
+export function parseReviews(data) {
+  if (!isObject(data) || data.schemaVersion !== 1 || !isObject(data.reviews)) throw new Error('reviews.json 格式无效')
+  const reviews = new Map()
+  for (const [name, record] of Object.entries(data.reviews)) {
+    const fail = reason => { throw new Error('reviews.json 中 ' + name + ' 的记录无效：' + reason) }
+    if (!validName(name)) fail('包名不符合收录规则')
+    if (!isObject(record)) fail('应为对象')
+    const unknown = Object.keys(record).filter(key => !['version', 'date', 'issue', 'blocked'].includes(key))
+    if (unknown.length) fail('含有未知字段 ' + unknown.join('、'))
+    if (record.issue !== undefined && !link(record.issue)) fail('issue 应为 HTTPS 链接')
+    if (record.blocked !== undefined) {
+      if (!short(record.blocked)) fail('blocked 应写明下架原因')
+    } else {
+      if (!validVersion(record.version)) fail('version 应为完整版本号')
+      if (typeof record.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(record.date) || !Number.isFinite(Date.parse(record.date))) {
+        fail('date 应为 YYYY-MM-DD')
+      }
+    }
+    reviews.set(name, record)
+  }
+  return reviews
 }
 
 function link(value) {
@@ -87,7 +129,7 @@ function personName(person) {
   return name.includes('@') && !name.startsWith('@') ? '' : name.slice(0, 100)
 }
 
-function packageEntry(candidate, doc) {
+function packageEntry(candidate, doc, review) {
   const name = candidate.package.name
   if (!isObject(doc) || doc.name !== name || !isObject(doc.versions)) {
     throw new Error('npm 包清单不完整或包名不符：' + name)
@@ -124,7 +166,8 @@ function packageEntry(candidate, doc) {
   }
   const publisherName = short(manifest._npmUser?.name ?? candidate.package.publisher?.username, 100)
   const date = short(doc.time?.[version], 64)
-  const pkg = { name, version, description, keywords: stringList(manifest.keywords, 80, 100), links }
+  const requirements = platform(manifest)
+  const pkg = { name, version, description, keywords: stringList(manifest.keywords, 80, 100), links, ...requirements }
   const author = personName(manifest.author)
   if (author) pkg.author = { name: author }
   const maintainers = doc.maintainers ?? manifest.maintainers ?? candidate.package.maintainers
@@ -136,7 +179,8 @@ function packageEntry(candidate, doc) {
   if (publisherName) pkg.publisher = { username: publisherName }
   if (Object.keys(mas).length) pkg.mas = mas
   const entry = { package: pkg, versions, distTags }
-  if (!pkg.mas) entry.manifest = { name, version, description }
+  if (!pkg.mas) entry.manifest = { name, version, description, ...requirements }
+  if (review && visible.has(review.version)) entry.review = { version: review.version, date: review.date }
   const monthly = candidate.downloads?.monthly
   if (Number.isSafeInteger(monthly) && monthly >= 0) entry.downloads = { monthly }
   return entry
@@ -198,7 +242,7 @@ async function discover(registry, pageSize, fetchImpl) {
 
 export async function generateCatalog({
   registry = 'https://registry.npmjs.org/', fetchImpl = fetch, pageSize = 250,
-  concurrency = 6, generatedAt = new Date().toISOString(), previous,
+  concurrency = 6, generatedAt = new Date().toISOString(), previous, reviews = new Map(),
 } = {}) {
   const source = new URL(registry)
   if (!['http:', 'https:'].includes(source.protocol) || source.username || source.password || source.search || source.hash) {
@@ -225,8 +269,13 @@ export async function generateCatalog({
     while (cursor < candidates.length) {
       const candidate = candidates[cursor++]
       const name = candidate.package.name
+      const review = reviews.get(name)
+      if (review?.blocked !== undefined) {
+        excluded.push({ name, reason: '已下架：' + short(review.blocked) })
+        continue
+      }
       const doc = await readJson(fetchImpl, new URL(encodeURIComponent(name), source), { missingOk: true })
-      const entry = doc && packageEntry(candidate, doc)
+      const entry = doc && packageEntry(candidate, doc, review)
       if (entry) objects.push(entry)
       else excluded.push({ name, reason: doc ? '无符合收录规则的可见版本' : 'npm 已移除该包' })
     }
