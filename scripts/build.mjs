@@ -38,7 +38,7 @@ function npm(args, options) {
   return cli ? execFileSync(process.execPath, [cli, ...args], options) : execFileSync('npm', args, options)
 }
 
-// The browsing page is the market plugin's own standalone catalog view, so the site matches the MASC market.
+// The browsing page is the market plugin's own standalone catalog view, so the site matches the MASzuran market.
 // It is optional: when it cannot be fetched the site still publishes index.json.
 async function catalogUi(catalog, target, registry, localDir) {
   let source = localDir && resolve(localDir)

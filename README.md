@@ -1,18 +1,18 @@
-# AUTO-MASC 插件中心
+# MASzuran 插件中心
 
-<img src="site/favicon.png" width="64" alt="AUTO-MASC" />
+<img src="site/favicon.png" width="64" alt="MASzuran" />
 
-这个仓库从 npm 自动发现 AUTO-MASC 插件，生成一份包含历史版本的 JSON 目录。MASC 的插件市场读取这份目录，安装时由 MASC 从配置的 npm 源下载指定版本并校验 SHA-512。网页只是目录的浏览界面，直接使用市场插件发布的同一套页面。
+这个仓库从 npm 自动发现 MASzuran 插件，生成一份包含历史版本的 JSON 目录。MASzuran 的插件市场读取这份目录，安装时由 MASzuran 从配置的 npm 源下载指定版本并校验 SHA-512。网页只是目录的浏览界面，直接使用市场插件发布的同一套页面。
 
 [打开官方市场](https://auto-masc-project.github.io/AUTO-MASC-Plugin-Center/) · [官方目录 JSON](https://auto-masc-project.github.io/AUTO-MASC-Plugin-Center/index.json)
 
-## 在 MASC 中使用
+## 在 MASzuran 中使用
 
-打开市场首页，选择「复制源地址」，将地址填入插件市场配置的 `search.endpoint`。网页与 MASC 插件市场的界面一致，可以搜索、按分类筛选和查看「历史版本」，安装与更新仍在 MASC 中进行。
+打开市场首页，选择「复制源地址」，将地址填入插件市场配置的 `search.endpoint`。网页与 MASzuran 插件市场的界面一致，可以搜索、按分类筛选和查看「历史版本」，安装与更新仍在 MASzuran 中进行。
 
-`@auto-mas/` 下的包标记为「官方」。npm 只允许组织成员在 scope 下发布，MASC 与网页都按包名判断，不依赖目录内容。
+`@auto-mas/` 下的包标记为「官方」。npm 只允许组织成员在 scope 下发布，MASzuran 与网页都按包名判断，不依赖目录内容。
 
-支持新版目录的 MASC 默认使用官方源。正式数据中心文件就绪后，为宿主设置 `MASC_MARKET_DATA_CENTER_URL` 指向固定公开下载地址，默认模式会先访问数据中心，失败时在同一次刷新使用官方 Pages。明确填写的第三方目录独立工作。
+支持新版目录的 MASzuran 默认使用官方源。正式数据中心文件就绪后，为宿主设置 `MASC_MARKET_DATA_CENTER_URL` 指向固定公开下载地址，默认模式会先访问数据中心，失败时在同一次刷新使用官方 Pages。明确填写的第三方目录独立工作。
 
 ## 插件怎样进入目录
 
@@ -40,7 +40,7 @@ npm run build
 npm start
 ```
 
-打开 [本地市场](http://127.0.0.1:4173/)，MASC 可使用 `http://127.0.0.1:4173/index.json` 作为本机源。`MASC_PREVIEW_PORT` 可调整预览端口，`MASC_NPM_REGISTRY` 可指定兼容 npm 搜索与完整包元数据的 registry。
+打开 [本地市场](http://127.0.0.1:4173/)，MASzuran 可使用 `http://127.0.0.1:4173/index.json` 作为本机源。`MASC_PREVIEW_PORT` 可调整预览端口，`MASC_NPM_REGISTRY` 可指定兼容 npm 搜索与完整包元数据的 registry。
 
 生成器将网页和目录写入 `dist/`。浏览界面取自目录中 `@auto-mas/auto-mas-plugin-market` 最新版本的 `dist/catalog`，由 `npm pack` 下载并校验，获取失败时网页只提供目录链接，`index.json` 照常生成。调试市场插件时可用 `MASC_MARKET_UI_DIR` 指向本地构建的 `dist/catalog`。构建日志列出候选、排除原因、收录的包与版本数，以及最终文件的 SHA-256。npm 临时请求失败会重试，扫描中断保留上一次完整目录。CI 使用 `MASC_PREVIOUS_CATALOG_URL` 读取上次公开目录，目录内容相同时沿用生成时间。
 

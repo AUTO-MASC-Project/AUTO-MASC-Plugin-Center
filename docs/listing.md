@@ -9,8 +9,8 @@
 1. 包名为 `auto-mas-plugin-<名称>` 或 `@scope/auto-mas-plugin-<名称>`，关键词含 `auto-mas-plugin`，版本号是完整的语义化版本。
 2. `package.json` 写明 `author`、`license` 和公开的 `repository`，仓库里能找到该版本对应的源码。
 3. `engines.node` 写明 Node.js 版本。只支持部分系统或架构时写 `os` 和 `cpu`，npm 会拒绝在其他平台安装。
-4. 与宿主共用的包写进 `peerDependencies`，自用的包写进 `dependencies`。不使用 `autoMas.hostDependencies`，不用 `bundleDependencies` 自带 `node_modules`，MASC 会拒绝安装这样的包。
-5. 不依赖 `preinstall`、`install`、`postinstall` 脚本。MASC 安装时不执行它们。
+4. 与宿主共用的包写进 `peerDependencies`，自用的包写进 `dependencies`。不使用 `autoMas.hostDependencies`，不用 `bundleDependencies` 自带 `node_modules`，MASzuran 会拒绝安装这样的包。
+5. 不依赖 `preinstall`、`install`、`postinstall` 脚本。MASzuran 安装时不执行它们。
 6. `mas.services` 列出必需和可选的服务，`mas.levels` 列出插件注册的页面、配置项和接口的权限等级，内容与实际注册一致。
 7. 联网、读写数据目录以外的文件、启动外部程序等行为在 README 写明。不收集账号、密码和令牌，不下载并执行未说明的代码。
 8. 代码不做混淆。允许打包，但仓库须有可以构建出该产物的源码。

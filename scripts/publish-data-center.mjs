@@ -170,7 +170,7 @@ function verifyVersion(response, target) {
 async function uploadVersion(transport, target, token, content) {
   const body = new FormData();
   body.append('file', new Blob([content], { type: 'application/json' }), 'index.json');
-  body.append('change_note', 'AUTO-MAS Cordis plugin index');
+  body.append('change_note', 'MASzuran plugin index');
   const options = { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body };
   let url = new URL(target.fileUrl.href + '/versions');
   for (let redirects = 0; ; redirects++) {

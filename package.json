@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "AGPL-3.0-only",
-  "description": "AUTO-MASC 插件目录生成器与可自行部署的静态市场",
+  "description": "MASzuran 插件目录生成器与可自行部署的静态市场",
   "engines": {
     "node": ">=24"
   },
